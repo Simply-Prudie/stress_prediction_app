@@ -1,0 +1,55 @@
+body {
+    font-family: Arial, sans-serif;
+    background: url('/static/images/eneko-urunuela-I2YSmEUAgDY-unsplash.jpg') no-repeat center center fixed;
+    background-size: cover;
+    text-align: center;
+    padding: 30px;
+    color: white;
+}
+
+/* Overlay for readability */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: -1;
+}
+
+/* Card style */
+.card {
+    background: rgba(0,0,0,0.6);
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+}
+
+/* Floating elements */
+.floating {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.5;
+    animation: float 6s ease-in-out infinite;
+}
+
+.floating.one {
+    width: 40px;
+    height: 40px;
+    background: rgba(255,255,255,0.5);
+    top: 10%;
+    left: 20%;
+}
+
+.floating.two {
+    width: 60px;
+    height: 60px;
+    background: rgba(255,255,255,0.3);
+    top: 50%;
+    left: 70%;
+}
+
+@keyframes float {
+    0% { transform: translateY(0); }
+    50% { transform: translateY(-20px); }
+    100% { transform: translateY(0); }
+}

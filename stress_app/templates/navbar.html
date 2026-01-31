@@ -1,0 +1,66 @@
+<style>
+    /* Navbar container */
+    .navbar {
+        background: linear-gradient(135deg, #4CAF50, #2E7D32);
+        padding: 14px 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+    }
+
+    /* Brand / App name */
+    .navbar .brand {
+        color: #fff;
+        font-size: 22px;
+        font-weight: bold;
+        letter-spacing: 1px;
+        text-decoration: none;
+    }
+
+    /* Links container */
+    .nav-links a {
+        color: white;
+        margin-left: 20px;
+        font-weight: 600;
+        text-decoration: none;
+        padding: 8px 14px;
+        border-radius: 20px;
+        transition: all 0.3s ease;
+    }
+
+    /* Hover effect */
+    .nav-links a:hover {
+        background: rgba(255,255,255,0.2);
+        transform: translateY(-2px);
+    }
+
+    /* Floating glow animation */
+    @keyframes floatGlow {
+        0% { box-shadow: 0 0 10px rgba(255,255,255,0.3); }
+        50% { box-shadow: 0 0 20px rgba(255,255,255,0.6); }
+        100% { box-shadow: 0 0 10px rgba(255,255,255,0.3); }
+    }
+
+    .navbar {
+        animation: floatGlow 4s ease-in-out infinite;
+    }
+</style>
+
+<nav class="navbar">
+    <a href="/" class="brand">🧠 Stress Tracker</a>
+
+    <div class="nav-links">
+        {% if session.get('user_id') %}
+            <a href="/">Home</a>
+            <a href="/history">History</a>
+            <a href="/logout">Logout</a>
+        {% else %}
+            <a href="/login">Login</a>
+            <a href="/register">Register</a>
+        {% endif %}
+    </div>
+</nav>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Prediction Result</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            text-align: center; 
+            padding: 50px; 
+            background: url('/static/images/eneko-urunuela-I2YSmEUAgDY-unsplash.jpg') no-repeat center center fixed;
+            background-size: cover;
+            color: white;
+        }
+
+        h1 { text-shadow: 2px 2px 4px rgba(0,0,0,0.6); }
+
+        .card { 
+            display: inline-block; 
+            background: rgba(0,0,0,0.6); 
+            padding: 30px 50px; 
+            border-radius: 10px; 
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3); 
+            margin-top: 20px; 
+        }
+
+        .result { font-size: 24px; font-weight: bold; margin-bottom: 20px; }
+
+        .buttons form { display:inline-block; margin:0 10px; }
+        input[type="submit"] { 
+            padding: 10px 20px; 
+            border-radius:5px; 
+            border:none; 
+            background-color:#4CAF50; 
+            color:white; 
+            font-weight:bold; 
+            cursor:pointer; 
+        }
+        input[type="submit"]:hover { background-color:#45a049; }
+
+        /* Floating Elements */
+        .floating {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.5;
+            animation: float 6s ease-in-out infinite;
+        }
+        .floating.one {
+            width: 40px;
+            height: 40px;
+            background-color: rgba(255,255,255,0.5);
+            top: 10%;
+            left: 20%;
+            animation-delay: 0s;
+        }
+        .floating.two {
+            width: 60px;
+            height: 60px;
+            background-color: rgba(255,255,255,0.3);
+            top: 50%;
+            left: 70%;
+            animation-delay: 3s;
+        }
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+            100% { transform: translateY(0px); }
+        }
+    </style>
+</head>
+<body>
+    {% include 'navbar.html' %}
+
+    <!-- Floating elements -->
+    <div class="floating one"></div>
+    <div class="floating two"></div>
+
+    <h1>Stress Prediction Result</h1>
+
+    <div class="card">
+        <div class="result">{{ result }}</div>
+
+        <div class="buttons">
+            <form action="/" method="get">
+                <input type="submit" value="Back Home">
+            </form>
+
+            <form action="/history" method="get">
+                <input type="submit" value="View Stress History">
+            </form>
+        </div>
+    </div>
+</body>
+</html>
+          

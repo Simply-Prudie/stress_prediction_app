@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Stress Prediction App</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        /* --- Background Image --- */
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 30px;
+            background: url('/static/images/eneko-urunuela-I2YSmEUAgDY-unsplash.jpg') no-repeat center center fixed;
+            background-size: cover;
+            color: white;
+        }
+
+        h1 { 
+            color: #fff; 
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        /* --- Card Styling --- */
+        .card { 
+            max-width: 400px; 
+            margin: 30px auto; 
+            background: rgba(0,0,0,0.6); /* semi-transparent background */
+            padding: 20px; 
+            border-radius: 10px; 
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3); 
+        }
+
+        label { display: block; margin-top: 10px; color: #fff; }
+        input[type="number"], input[type="submit"] { width: 100%; padding: 10px; margin-top:5px; border-radius:5px; border:1px solid #ccc; }
+        input[type="submit"] { background-color:#4CAF50; color:white; font-weight:bold; border:none; cursor:pointer; }
+        input[type="submit"]:hover { background-color:#45a049; }
+
+        .history-btn { margin-top:20px; }
+
+        /* --- Floating Elements --- */
+        .floating {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.6;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .floating.one {
+            width: 40px;
+            height: 40px;
+            background-color: rgba(255, 255, 255, 0.5);
+            top: 10%;
+            left: 20%;
+            animation-delay: 0s;
+        }
+
+        .floating.two {
+            width: 60px;
+            height: 60px;
+            background-color: rgba(255, 255, 255, 0.3);
+            top: 50%;
+            left: 70%;
+            animation-delay: 3s;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+            100% { transform: translateY(0px); }
+        }
+
+    </style>
+</head>
+<body>
+    {% include 'navbar.html' %}
+    
+    <h1>Stress Prediction App</h1>
+
+    <!-- Floating Elements -->
+    <div class="floating one"></div>
+    <div class="floating two"></div>
+
+    <div class="card">
+        <form action="/predict" method="post">
+            <label for="heart_rate">Heart Rate (bpm):</label>
+            <input type="number" name="heart_rate" id="heart_rate" step="0.1" required>
+
+            <label for="sleep_hours">Sleep Hours:</label>
+            <input type="number" name="sleep_hours" id="sleep_hours" step="0.1" required>
+
+            <label for="work_hours">Work Hours:</label>
+            <input type="number" name="work_hours" id="work_hours" step="0.1" required>
+
+            <label for="mood">Mood (1-10):</label>
+            <input type="number" name="mood" id="mood" min="1" max="10" required>
+
+            <input type="submit" value="Predict Stress">
+        </form>
+    </div>
+
+    <div class="history-btn">
+        <form action="/history" method="get">
+            <input type="submit" value="View Stress History">
+        </form>
+    </div>
+</body>
+</html>

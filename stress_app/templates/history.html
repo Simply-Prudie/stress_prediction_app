@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Stress History</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 30px;
+            background: url('/static/images/eneko-urunuela-I2YSmEUAgDY-unsplash.jpg') no-repeat center center fixed;
+            background-size: cover;
+            color: white;
+        }
+
+        h1, h2 { 
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.6);
+        }
+
+        /* --- Floating Elements --- */
+        .floating {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.5;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .floating.one {
+            width: 40px;
+            height: 40px;
+            background-color: rgba(255, 255, 255, 0.5);
+            top: 10%;
+            left: 20%;
+            animation-delay: 0s;
+        }
+
+        .floating.two {
+            width: 60px;
+            height: 60px;
+            background-color: rgba(255, 255, 255, 0.3);
+            top: 50%;
+            left: 70%;
+            animation-delay: 3s;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+            100% { transform: translateY(0px); }
+        }
+
+        /* --- Cards --- */
+        .card, .filter-form, .summary, .download-btn {
+            background: rgba(0,0,0,0.6);
+            padding: 15px;
+            border-radius: 10px;
+            display: inline-block;
+            margin-top: 20px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.3);
+            color: white;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-top: 20px;
+            background-color: rgba(0,0,0,0.6);
+            border-radius: 10px;
+            overflow: hidden;
+            color: white;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .stressed { color: red; font-weight: bold; }
+        .not-stressed { color: lightgreen; font-weight: bold; }
+
+        input[type="submit"] {
+            padding:5px 10px;
+            border-radius:5px;
+            border:none;
+            background-color:#f44336;
+            color:white;
+            cursor:pointer;
+        }
+        input[type="submit"]:hover { background-color:#d32f2f; }
+
+        canvas { margin-top:20px; max-width:100%; }
+
+        a { color: white; text-decoration: underline; }
+    </style>
+</head>
+<body>
+    {% include 'navbar.html' %}
+
+    <!-- Floating elements -->
+    <div class="floating one"></div>
+    <div class="floating two"></div>
+
+    <h1>Your Stress History</h1>
+
+    <!-- Download CSV -->
+    <div class="download-btn">
+        <form action="/download_history" method="get">
+            <input type="submit" value="Download History CSV">
+        </form>
+    </div>
+
+    <a href="/">Back Home</a>
+
+    <!-- Filter by Date -->
+    <div class="filter-form">
+        <h2>Filter by Date</h2>
+        <form method="get" action="/history">
+            Start Date: <input type="date" name="start">
+            End Date: <input type="date" name="end">
+            <input type="submit" value="Filter">
+        </form>
+    </div>
+
+    <!-- Summary -->
+    <div class="summary">
+        <h2>Summary</h2>
+        <p>Total Entries: {{ total_entries }}</p>
+        <p>Stressed 😟: {{ stressed_count }}</p>
+        <p>Not Stressed 😊: {{ not_stressed_count }}</p>
+    </div>
+
+    <!-- Chart -->
+    <h2>Stress Trend</h2>
+    <canvas id="stressChart" width="800" height="300"></canvas>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const ctx = document.getElementById('stressChart').getContext('2d');
+        const stressChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: {{ chart_labels|tojson }},
+                datasets: [{
+                    label: 'Stress Level (0 = Not Stressed, 1 = Stressed)',
+                    data: {{ chart_data|tojson }},
+                    fill: false,
+                    borderColor: 'rgba(255, 99, 132, 1)',
+                    tension: 0.1,
+                    pointBackgroundColor: function(context) {
+                        return context.raw === 1 ? 'red' : 'lightgreen';
+                    },
+                    pointRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        ticks: {
+                            stepSize: 1,
+                            callback: function(value) {
+                                return value === 1 ? 'Stressed 😟' : 'Not Stressed 😊';
+                            }
+                        },
+                        min: 0,
+                        max: 1
+                    }
+                }
+            }
+        });
+    </script>
+
+    <!-- Table of entries -->
+    <table>
+        <tr>
+            <th>ID</th>
+            <th>Heart Rate</th>
+            <th>Sleep Hours</th>
+            <th>Work Hours</th>
+            <th>Mood</th>
+            <th>Prediction</th>
+            <th>Date Created</th>
+            <th>Action</th>
+        </tr>
+        {% for entry in entries %}
+        <tr>
+            <td>{{ entry.id }}</td>
+            <td>{{ entry.heart_rate }}</td>
+            <td>{{ entry.sleep_hours }}</td>
+            <td>{{ entry.work_hours }}</td>
+            <td>{{ entry.mood }}</td>
+            <td class="{% if 'Stressed' in entry.stress_prediction %}stressed{% else %}not-stressed{% endif %}">
+                {{ entry.stress_prediction }}
+            </td>
+            <td>{{ entry.date_created.strftime("%Y-%m-%d %H:%M:%S") }}</td>
+            <td>
+                <form method="post" action="/delete/{{ entry.id }}">
+                    <input type="submit" onclick="return confirm('Are you sure you want to delete this entry?')" value="Delete">
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</body>
+</html>
